@@ -1,0 +1,41 @@
+<div class="flex h-screen flex-col bg-slate-50 font-sans">
+  <app-header />
+
+  <!-- Top progress bar (visible while router is loading a remote) -->
+  @if (layout.loading()) {
+    <div class="relative h-0.5 w-full overflow-hidden bg-slate-200">
+      <div class="absolute inset-y-0 left-0 w-1/3 animate-[loading_1s_linear_infinite] bg-blue-500"></div>
+    </div>
+  }
+
+  <div class="relative flex flex-1 overflow-hidden">
+    <!-- Mobile backdrop -->
+    @if (layout.sidebarOpen()) {
+      <div
+        class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"
+        (click)="layout.closeSidebar()"
+      ></div>
+    }
+
+    <app-sidebar />
+
+    <main class="flex-1 overflow-auto p-4 sm:p-6">
+      <div class="mx-auto max-w-7xl">
+        @if (layout.loading()) {
+          <!-- Skeleton while remote module is being fetched -->
+          <div class="flex flex-col gap-4">
+            <div class="h-4 w-40 animate-pulse rounded bg-slate-200"></div>
+            <div class="h-7 w-56 animate-pulse rounded bg-slate-200"></div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div class="h-32 animate-pulse rounded-lg bg-slate-200"></div>
+              <div class="h-32 animate-pulse rounded-lg bg-slate-200"></div>
+              <div class="h-32 animate-pulse rounded-lg bg-slate-200"></div>
+            </div>
+            <div class="h-64 animate-pulse rounded-lg bg-slate-200"></div>
+          </div>
+        }
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

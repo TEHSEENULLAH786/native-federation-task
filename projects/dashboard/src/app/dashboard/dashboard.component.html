@@ -1,0 +1,137 @@
+<section class="flex flex-col gap-5 font-sans text-slate-900">
+  <!-- Breadcrumb -->
+  <nav class="flex items-center gap-1.5 text-[12px] text-slate-500" aria-label="Breadcrumb">
+    <span>Workspace</span>
+    <svg class="h-3 w-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+    <span>{{ clientName }}</span>
+    <svg class="h-3 w-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+    <span class="font-medium text-slate-700">{{ selectedYear() }}</span>
+  </nav>
+
+  <header class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div>
+      <h1 class="m-0 text-xl font-semibold sm:text-[22px]">Financial</h1>
+      <p class="mt-1 mb-0 text-sm text-slate-600">{{ clientName }}</p>
+    </div>
+
+    <div class="flex flex-col gap-2 lg:items-end">
+      <div class="inline-flex w-fit overflow-hidden rounded-md border border-slate-300">
+        @for (year of fiscalYears; track year) {
+          <button
+            type="button"
+            (click)="selectYear(year)"
+            class="cursor-pointer border-0 px-3 py-1.5 text-[13px] whitespace-nowrap text-slate-700"
+            [class.bg-blue-600]="year === selectedYear()"
+            [class.text-white]="year === selectedYear()"
+            [class.bg-white]="year !== selectedYear()"
+          >
+            {{ year }}
+          </button>
+        }
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 text-[13px] text-slate-600">
+        <span class="text-slate-500">Integrations:</span>
+        @for (i of integrations; track i) {
+          <span class="rounded-full bg-sky-100 px-2 py-0.5 text-xs text-sky-700">{{ i }}</span>
+        }
+      </div>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <article class="rounded-lg border border-slate-200 bg-white p-4">
+      <div class="mb-1.5 text-[13px] text-slate-500">Overall Hours</div>
+      <div class="text-2xl font-bold">
+        {{ hoursTracked() }}
+        <span class="text-base font-normal text-slate-400">/ {{ hoursExpected() }}</span>
+      </div>
+      <div class="mt-2.5 h-2 overflow-hidden rounded bg-slate-200">
+        <div class="h-full bg-blue-600 transition-[width] duration-200" [style.width.%]="hoursPct()"></div>
+      </div>
+      <div class="mt-2 text-xs text-slate-500">{{ hoursPct() }}% of expected</div>
+    </article>
+
+    <article class="rounded-lg border border-slate-200 bg-white p-4">
+      <div class="mb-1.5 text-[13px] text-slate-500">Timesheets</div>
+      <div class="text-2xl font-bold">
+        {{ data().timesheetsCreated }}
+        <span class="text-base font-normal text-slate-400">/ {{ data().timesheetsExpected }}</span>
+      </div>
+      <div class="mt-2.5 h-2 overflow-hidden rounded bg-slate-200">
+        <div class="h-full bg-blue-600 transition-[width] duration-200" [style.width.%]="timesheetsPct()"></div>
+      </div>
+      <div class="mt-2 text-xs text-slate-500">{{ timesheetsPct() }}% submitted</div>
+    </article>
+
+    <article class="rounded-lg border border-slate-200 bg-white p-4 sm:col-span-2 lg:col-span-1">
+      <div class="mb-1.5 text-[13px] text-slate-500">Active Integrations</div>
+      <div class="text-2xl font-bold">{{ integrations.length }}</div>
+      <div class="mt-2 text-xs text-slate-500">{{ integrations.join(', ') }}</div>
+    </article>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <article class="rounded-lg border border-slate-200 bg-white p-4">
+      <h2 class="mb-3 text-base font-semibold">Hours per Project</h2>
+      <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+        @for (p of data().projects; track p.name) {
+          <li>
+            <div class="mb-1 flex justify-between text-[13px]">
+              <span>{{ p.name }}</span>
+              <span class="text-slate-600">{{ p.hours }} h</span>
+            </div>
+            <div class="h-2 overflow-hidden rounded bg-slate-200">
+              <div
+                class="h-full bg-blue-600 transition-[width] duration-200"
+                [style.width.%]="(p.hours / maxProjectHours()) * 100"
+              ></div>
+            </div>
+          </li>
+        }
+      </ul>
+    </article>
+
+    <article class="rounded-lg border border-slate-200 bg-white p-4">
+      <h2 class="mb-3 text-base font-semibold">Hours per Employee</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-[13px]">
+          <thead>
+            <tr>
+              <th class="border-b border-slate-100 px-2.5 py-2 text-left font-semibold text-slate-500">Employee</th>
+              <th class="border-b border-slate-100 px-2.5 py-2 text-left font-semibold text-slate-500">Tracked</th>
+              <th class="border-b border-slate-100 px-2.5 py-2 text-left font-semibold text-slate-500">Expected</th>
+              <th class="border-b border-slate-100 px-2.5 py-2 text-left font-semibold text-slate-500">%</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of data().employees; track e.name) {
+              <tr>
+                <td class="border-b border-slate-100 px-2.5 py-2 whitespace-nowrap">{{ e.name }}</td>
+                <td class="border-b border-slate-100 px-2.5 py-2">{{ e.tracked }}</td>
+                <td class="border-b border-slate-100 px-2.5 py-2">{{ e.expected }}</td>
+                <td class="border-b border-slate-100 px-2.5 py-2">
+                  <span
+                    class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold"
+                    [class.bg-green-100]="employeePct(e) >= 80"
+                    [class.text-green-800]="employeePct(e) >= 80"
+                    [class.bg-yellow-100]="employeePct(e) >= 50 && employeePct(e) < 80"
+                    [class.text-yellow-800]="employeePct(e) >= 50 && employeePct(e) < 80"
+                    [class.bg-red-100]="employeePct(e) < 50"
+                    [class.text-red-800]="employeePct(e) < 50"
+                  >
+                    {{ employeePct(e) }}%
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+</section>
